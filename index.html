@@ -11,7 +11,7 @@
   <meta property="og:title" content="Jincheng Li" />
   <meta property="og:description" content="Sociology and Applied Data Science undergraduate at Penn State." />
   <meta property="og:url" content="https://jinchenglee7.github.io/" />
-  <meta name="theme-color" content="#FFFFFF" />
+  <meta name="theme-color" content="#FFFFFF" id="meta-theme-color" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cpath fill='%23111111' fill-rule='evenodd' d='M100 0A100 100 0 0 0 100 200ZM0 200A100 100 0 0 1 100 100L100 200Z'/%3E%3Cpath fill='%23111111' d='M100 0A100 100 0 0 1 200 100A100 100 0 0 1 100 0Z'/%3E%3Ccircle cx='153' cy='55' r='5.5' fill='%23FFFFFF'/%3E%3Cpath fill='%23111111' d='M100 200A100 100 0 0 1 200 100L200 200Z'/%3E%3Ccircle cx='130' cy='100' r='14' fill='%23111111'/%3E%3C/svg%3E" />
 
   <!-- Decide before first paint whether to play the intro (avoids a flash of the wrong state).
@@ -31,6 +31,14 @@
       } else {
         d.classList.add('is-intro');
         if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+      }
+      // Night mode is remembered across visits (double-click the logo to switch).
+      var theme = null;
+      try { theme = localStorage.getItem('jl:theme'); } catch (e) {}
+      if (theme === 'dark') {
+        d.classList.add('theme-dark');
+        var m = document.getElementById('meta-theme-color');
+        if (m) m.setAttribute('content', '#0B0B0B');
       }
     })();
   </script>
@@ -64,6 +72,13 @@
       --ink-500: #737373;
       --ink-400: #a3a3a3;
       --rule: rgba(17, 17, 17, 0.12);
+      --paper: #FFFFFF;
+      --logo-ink: #111111;
+      --logo-hole: #FFFFFF;
+      --topbar-bg: rgba(255, 255, 255, 0.86);
+      --tag-bg: rgba(255, 255, 255, 0.85);
+      --tag-border: rgba(17, 17, 17, 0.14);
+      --btn-bg: rgba(255, 255, 255, 0.9);
       --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 
       /* Final top offset of the logo + name lockup (mirrors getHeadingTopY() in the script). */
@@ -73,6 +88,35 @@
     }
     @supports (height: 1svh) {
       :root { --heading-top: clamp(36px, 8svh, 72px); }
+    }
+
+    /* Night mode — toggled by double-clicking the logo. Every colour on the page reads from these
+       variables; the canvas palette lives in THEME_PALETTES in the script. */
+    html.theme-dark {
+      color-scheme: dark;
+      --ink: #EDEDED;
+      --ink-950: #F5F5F5;
+      --ink-800: #D4D4D4;
+      --ink-700: #BDBDBD;
+      --ink-600: #A3A3A3;
+      --ink-500: #8C8C8C;
+      --ink-400: #5E5E5E;
+      --rule: rgba(255, 255, 255, 0.13);
+      --paper: #0B0B0B;
+      --logo-ink: #EDEDED;
+      --logo-hole: #0B0B0B;
+      --topbar-bg: rgba(11, 11, 11, 0.82);
+      --tag-bg: rgba(11, 11, 11, 0.85);
+      --tag-border: rgba(255, 255, 255, 0.16);
+      --btn-bg: rgba(11, 11, 11, 0.9);
+    }
+
+    /* The theme switch is revealed as a circle growing out of the logo (View Transitions API);
+       the script drives the clip-path. Browsers without the API switch instantly. */
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation: none;
+      mix-blend-mode: normal;
     }
 
     /* =====================================================================
@@ -96,13 +140,13 @@
       overflow-y: auto;
       scrollbar-gutter: stable; /* no sideways jump when scrolling unlocks after the intro */
       scroll-behavior: smooth;
-      background-color: #FFFFFF;
+      background-color: var(--paper);
     }
     html.is-intro { overflow: hidden; }
     body {
       width: 100%;
       min-height: 100%;
-      background-color: #FFFFFF;
+      background-color: var(--paper);
       color: var(--ink);
       font-family: var(--font-sans);
       -webkit-font-smoothing: antialiased;
@@ -162,6 +206,37 @@
 
     .logo-svg { width: 3rem; height: 3rem; }
     @media (min-width: 640px) { .logo-svg { width: 4rem; height: 4rem; } }
+
+    /* Logo as a theme switch: press-in on pointer down, springy release, ripple + spin on double-click.
+       Layers: .logo-btn (press scale) > .logo-spin (spin out / in) > svg */
+    .logo-btn {
+      position: relative;
+      display: block;
+      border-radius: 50%;
+      pointer-events: auto;
+      cursor: pointer;
+      touch-action: manipulation; /* no double-tap zoom on phones */
+      -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
+      user-select: none;
+      transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .logo-btn.is-pressed {
+      transform: scale(0.86);
+      transition: transform 70ms cubic-bezier(0.2, 0, 0.4, 1);
+    }
+    .logo-btn:focus-visible { border-radius: 50%; }
+    .logo-spin { display: block; }
+    /* While the intro still hides the hero logo, clicks fall through to the canvas */
+    html.js #hero-lockup:not(.state-solo):not(.state-expanded) .logo-btn { pointer-events: none; }
+    .logo-ripple {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 1.5px solid var(--ink);
+      pointer-events: none;
+      opacity: 0;
+    }
 
     /* Choreography:
        hidden   -> logo invisible
@@ -302,7 +377,7 @@
       right: 0;
       z-index: 30;
       height: var(--topbar-h);
-      background: rgba(255, 255, 255, 0.86);
+      background: var(--topbar-bg);
       -webkit-backdrop-filter: blur(10px);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--rule);
@@ -358,7 +433,7 @@
     .nav-links a:hover { color: var(--ink-950); }
     .nav-links a.is-active { color: var(--ink-950); text-decoration-line: underline; text-decoration-color: var(--ink-400); }
     @media (max-width: 560px) {
-      .brand span { display: none; }
+      .brand-name { display: none; }
       .nav-links { gap: 0.9rem; font-size: 0.875rem; }
     }
 
@@ -474,9 +549,9 @@
     }
     .tags li {
       padding: 0.1rem 0.55rem;
-      border: 1px solid rgba(17, 17, 17, 0.14);
+      border: 1px solid var(--tag-border);
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.85);
+      background: var(--tag-bg);
       font-family: var(--font-mono);
       font-size: 0.6875rem;
       line-height: 1.5rem;
@@ -540,10 +615,10 @@
       font-family: var(--font-mono);
       font-size: 0.8125rem;
       color: var(--ink);
-      background: rgba(255, 255, 255, 0.9);
+      background: var(--btn-bg);
       transition: background 150ms, color 150ms;
     }
-    .btn:hover { background: var(--ink); color: #FFFFFF; }
+    .btn:hover { background: var(--ink); color: var(--paper); }
 
     /* Contact */
     .contact-list { display: grid; grid-template-columns: 1fr; row-gap: 0.6rem; margin-top: 1.25rem; }
@@ -599,11 +674,11 @@
   <!-- Reusable logo symbol (top bar + footer). The hero keeps its own inline copy below. -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
     <symbol id="jl-logo" viewBox="0 0 200 200">
-      <path fill="#111111" fill-rule="evenodd" d="M 100 0 A 100 100 0 0 0 100 200 Z M 0 200 A 100 100 0 0 1 100 100 L 100 200 Z" />
-      <path fill="#111111" d="M 100 0 A 100 100 0 0 1 200 100 A 100 100 0 0 1 100 0 Z" />
-      <circle cx="153" cy="55" r="5.5" fill="#FFFFFF" />
-      <path fill="#111111" d="M 100 200 A 100 100 0 0 1 200 100 L 200 200 Z" />
-      <circle cx="130" cy="100" r="14" fill="#111111" />
+      <path fill="#111111" style="fill: var(--logo-ink, #111111)" fill-rule="evenodd" d="M 100 0 A 100 100 0 0 0 100 200 Z M 0 200 A 100 100 0 0 1 100 100 L 100 200 Z" />
+      <path fill="#111111" style="fill: var(--logo-ink, #111111)" d="M 100 0 A 100 100 0 0 1 200 100 A 100 100 0 0 1 100 0 Z" />
+      <circle cx="153" cy="55" r="5.5" fill="#FFFFFF" style="fill: var(--logo-hole, #FFFFFF)" />
+      <path fill="#111111" style="fill: var(--logo-ink, #111111)" d="M 100 200 A 100 100 0 0 1 200 100 L 200 200 Z" />
+      <circle cx="130" cy="100" r="14" fill="#111111" style="fill: var(--logo-ink, #111111)" />
     </symbol>
   </svg>
 
@@ -613,10 +688,14 @@
   <!-- Top bar -->
   <nav class="topbar" id="topbar" aria-label="Primary">
     <div class="topbar-inner">
-      <a class="brand" href="#top" aria-label="Jincheng Li — back to top">
-        <svg viewBox="0 0 200 200" aria-hidden="true"><use href="#jl-logo" /></svg>
-        <span>Jincheng Li</span>
-      </a>
+      <div class="brand">
+        <!-- Click: back to top · Double-click: night mode -->
+        <button type="button" class="logo-btn" data-theme-toggle data-scroll-top aria-pressed="false"
+                aria-label="Jincheng Li logo. Click to go to the top; double-click to toggle night mode">
+          <span class="logo-spin"><svg viewBox="0 0 200 200" aria-hidden="true"><use href="#jl-logo" /></svg></span>
+        </button>
+        <a class="brand-name" href="#top">Jincheng Li</a>
+      </div>
       <div class="nav-links">
         <a href="#about">About</a>
         <a href="#research">Research</a>
@@ -636,18 +715,24 @@
       <div id="hero-stack">
         <div id="hero-lockup">
           <!-- Geometric personal logo -->
+          <!-- Double-click the logo: night mode -->
           <div id="logo-wrap">
-            <svg class="logo-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Jincheng Li Logo">
+            <button type="button" class="logo-btn" data-theme-toggle aria-pressed="false"
+                    aria-label="Jincheng Li logo. Double-click to toggle night mode">
+            <span class="logo-spin">
+            <svg class="logo-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
               <!-- Left: semicircle XOR bottom-left quarter-circle -->
-              <path fill="#111111" fill-rule="evenodd" d="M 100 0 A 100 100 0 0 0 100 200 Z M 0 200 A 100 100 0 0 1 100 100 L 100 200 Z" />
+              <path fill="#111111" style="fill: var(--logo-ink, #111111)" fill-rule="evenodd" d="M 100 0 A 100 100 0 0 0 100 200 Z M 0 200 A 100 100 0 0 1 100 100 L 100 200 Z" />
               <!-- Top-right: two opposite quarter-circles AND (lens) + white dot -->
-              <path fill="#111111" d="M 100 0 A 100 100 0 0 1 200 100 A 100 100 0 0 1 100 0 Z" />
-              <circle cx="153" cy="55" r="5.5" fill="#FFFFFF" />
+              <path fill="#111111" style="fill: var(--logo-ink, #111111)" d="M 100 0 A 100 100 0 0 1 200 100 A 100 100 0 0 1 100 0 Z" />
+              <circle cx="153" cy="55" r="5.5" fill="#FFFFFF" style="fill: var(--logo-hole, #FFFFFF)" />
               <!-- Bottom-right: quarter-circle -->
-              <path fill="#111111" d="M 100 200 A 100 100 0 0 1 200 100 L 200 200 Z" />
+              <path fill="#111111" style="fill: var(--logo-ink, #111111)" d="M 100 200 A 100 100 0 0 1 200 100 L 200 200 Z" />
               <!-- Centre-right solid circle -->
-              <circle cx="130" cy="100" r="14" fill="#111111" />
+              <circle cx="130" cy="100" r="14" fill="#111111" style="fill: var(--logo-ink, #111111)" />
             </svg>
+            </span>
+            </button>
           </div>
 
           <!-- Georgia name: anchored at the seam, unfolds rightward -->
@@ -899,10 +984,13 @@
     <footer class="site-footer" data-paint>
       <div class="footer-inner" data-paint>
         <div class="footer-left">
-          <svg viewBox="0 0 200 200" aria-hidden="true"><use href="#jl-logo" /></svg>
+          <button type="button" class="logo-btn" data-theme-toggle aria-pressed="false"
+                  aria-label="Jincheng Li logo. Double-click to toggle night mode">
+            <span class="logo-spin"><svg viewBox="0 0 200 200" aria-hidden="true"><use href="#jl-logo" /></svg></span>
+          </button>
           <span>© 2026 Jincheng Li</span>
         </div>
-        <p class="footer-note">Background: Conway's Game of Life, rule B3/S23. Drag across any empty space to seed new cells.</p>
+        <p class="footer-note">Background: Conway's Game of Life, rule B3/S23. Drag across any empty space to seed new cells. Double-click the logo to switch between day and night.</p>
         <button type="button" class="text-btn" id="btn-replay">Replay intro</button>
       </div>
     </footer>
@@ -938,6 +1026,17 @@
     const AMBIENT_MAX_STAGNANT = 45; // …or when the population has not changed for this many generations
 
     const STORAGE_KEY = 'jl:intro-seen';
+
+    // Night mode (double-click any logo). Canvas colours per theme; page colours are CSS variables.
+    const THEME_KEY = 'jl:theme';
+    const THEME_PALETTES = {
+      light: { bg: '#FFFFFF', cell: '18, 18, 18',    trail: '90, 90, 90',    meta: '#FFFFFF' },
+      dark:  { bg: '#0B0B0B', cell: '236, 236, 236', trail: '150, 150, 150', meta: '#0B0B0B' }
+    };
+    const DOUBLE_TAP_MS = 350;       // max gap between the two clicks / taps
+    const SPIN_OUT_MS = 380;         // logo spins and shrinks away
+    const SPIN_IN_MS = 640;          // logo spins back in (with a small overshoot)
+    const REVEAL_MS = 720;           // new theme grows out of the logo as a circle
 
     // =========================================================================
     // 9-row pixel bitmap font for "Jincheng Li"
@@ -987,6 +1086,8 @@
     const topbar = document.getElementById('topbar');
     const btnReplay = document.getElementById('btn-replay');
     const btnSkip = document.getElementById('btn-skip');
+    const metaThemeColor = document.getElementById('meta-theme-color');
+    const logoButtons = Array.from(document.querySelectorAll('[data-theme-toggle]'));
 
     const reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
@@ -1018,6 +1119,7 @@
     let stylesDirty = true;
     let dirty = true;
     let isDrawing = false;
+    let isDark = root.classList.contains('theme-dark');
 
     // =========================================================================
     // Geometry helpers
@@ -1240,6 +1342,7 @@
     const aliveStyles = new Array(13);
     const trailStyles = new Array(TRAIL_LEVELS);
     let gen0Style = '';
+    let bgStyle = '#FFFFFF';
 
     function setBaseAlpha(s, t) {
       if (s === baseScale && t === baseTrail) return;
@@ -1248,22 +1351,24 @@
     }
 
     function refreshStyles() {
+      const pal = THEME_PALETTES[isDark ? 'dark' : 'light'];
       const s = baseScale * dim;
       const t = baseTrail * dim;
-      gen0Style = `rgba(18, 18, 18, ${Math.min(1, s).toFixed(3)})`;
+      bgStyle = pal.bg;
+      gen0Style = `rgba(${pal.cell}, ${Math.min(1, s).toFixed(3)})`;
       for (let a = 1; a <= 12; a++) {
         const tone = Math.max(0.58, 1.0 - (a - 1) * 0.045);
-        aliveStyles[a] = `rgba(18, 18, 18, ${Math.min(1, s * tone).toFixed(3)})`;
+        aliveStyles[a] = `rgba(${pal.cell}, ${Math.min(1, s * tone).toFixed(3)})`;
       }
       for (let l = 0; l < TRAIL_LEVELS; l++) {
-        trailStyles[l] = `rgba(90, 90, 90, ${(((l + 0.5) / TRAIL_LEVELS) * t).toFixed(3)})`;
+        trailStyles[l] = `rgba(${pal.trail}, ${(((l + 0.5) / TRAIL_LEVELS) * t).toFixed(3)})`;
       }
       stylesDirty = false;
     }
 
     function draw() {
       if (stylesDirty) refreshStyles();
-      ctx.fillStyle = '#FFFFFF';
+      ctx.fillStyle = bgStyle;
       ctx.fillRect(0, 0, width, height);
 
       const gap = cellSize >= 9 ? 1.5 : 1;
@@ -1443,6 +1548,147 @@
     }
     btnSkip.addEventListener('click', skipIntro);
     btnReplay.addEventListener('click', replayIntro);
+
+    // =========================================================================
+    // Night mode: double-click (or double-tap) any logo
+    //   press  -> logo sinks (scale .86), springs back on release
+    //   double -> ripple rings, logo spins out, theme flips as a circle growing out of the
+    //             logo, logo spins back in
+    // =========================================================================
+    let themeBusy = false;
+    let lastTap = { t: 0, x: 0, y: 0, el: null };
+    let lastDoubleAt = 0;
+    let scrollTopTimer = 0;
+
+    function applyTheme(dark) {
+      isDark = dark;
+      root.classList.toggle('theme-dark', dark);
+      const pal = THEME_PALETTES[dark ? 'dark' : 'light'];
+      if (metaThemeColor) metaThemeColor.setAttribute('content', pal.meta);
+      logoButtons.forEach(b => b.setAttribute('aria-pressed', String(dark)));
+      try { localStorage.setItem(THEME_KEY, dark ? 'dark' : 'light'); } catch (e) {}
+      stylesDirty = true;
+      draw();          // repaint now, so the new state is complete in the same frame
+      dirty = false;
+    }
+
+    function circleFrom(el) {
+      const r = el.getBoundingClientRect();
+      const x = r.left + r.width / 2;
+      const y = r.top + r.height / 2;
+      const w = document.documentElement.clientWidth || window.innerWidth;
+      const radius = Math.hypot(Math.max(x, w - x), Math.max(y, window.innerHeight - y));
+      return { x, y, radius };
+    }
+
+    function revealTheme(dark, originEl) {
+      if (reduceMotion || typeof document.startViewTransition !== 'function') {
+        applyTheme(dark);
+        return Promise.resolve();
+      }
+      const { x, y, radius } = circleFrom(originEl);
+      const vt = document.startViewTransition(() => applyTheme(dark));
+      vt.ready.then(() => {
+        root.animate(
+          { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+          { duration: REVEAL_MS, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', pseudoElement: '::view-transition-new(root)' }
+        );
+      }).catch(() => {});
+      return vt.updateCallbackDone.catch(() => {});
+    }
+
+    function ripple(btn) {
+      // Short enough to finish before the logo has spun away (the old page is snapshotted then)
+      [0, 40].forEach((delay, k) => {
+        const ring = document.createElement('span');
+        ring.className = 'logo-ripple';
+        btn.appendChild(ring);
+        const anim = ring.animate(
+          [{ transform: 'scale(0.7)', opacity: k ? 0.28 : 0.5 }, { transform: `scale(${k ? 2.6 : 2.1})`, opacity: 0 }],
+          { duration: k ? 320 : 340, delay, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'backwards' }
+        );
+        anim.onfinish = anim.oncancel = () => ring.remove();
+      });
+    }
+
+    async function toggleThemeFrom(btn) {
+      if (themeBusy) return;
+      themeBusy = true;
+      lastDoubleAt = performance.now();
+      clearTimeout(scrollTopTimer);
+      const dark = !isDark;
+      const spin = btn.querySelector('.logo-spin') || btn;
+
+      try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {}
+
+      if (reduceMotion || typeof spin.animate !== 'function') {
+        applyTheme(dark);
+        themeBusy = false;
+        return;
+      }
+
+      ripple(btn);
+      const out = spin.animate(
+        [{ transform: 'rotate(0deg) scale(1)', opacity: 1 }, { transform: 'rotate(180deg) scale(0.12)', opacity: 0 }],
+        { duration: SPIN_OUT_MS, easing: 'cubic-bezier(0.55, 0, 0.75, 0.2)', fill: 'forwards' }
+      );
+      try { await out.finished; } catch (e) {}
+
+      await revealTheme(dark, btn);
+
+      const back = spin.animate(
+        [
+          { transform: 'rotate(-180deg) scale(0.12)', opacity: 0 },
+          { transform: 'rotate(12deg) scale(1.08)', opacity: 1, offset: 0.68 },
+          { transform: 'rotate(0deg) scale(1)', opacity: 1 }
+        ],
+        { duration: SPIN_IN_MS, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+      );
+      out.cancel();
+      try { await back.finished; } catch (e) {}
+      themeBusy = false;
+    }
+
+    function releasePress(btn) { btn.classList.remove('is-pressed'); }
+
+    logoButtons.forEach(btn => {
+      btn.addEventListener('pointerdown', e => {
+        if (e.button !== 0) return;
+        btn.classList.add('is-pressed');
+      });
+      btn.addEventListener('pointerup', e => {
+        if (e.button !== 0) return;
+        releasePress(btn);
+        const now = performance.now();
+        const near = Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 30;
+        if (lastTap.el === btn && now - lastTap.t < DOUBLE_TAP_MS && near) {
+          lastTap.el = null;
+          toggleThemeFrom(btn);
+        } else {
+          lastTap = { t: now, x: e.clientX, y: e.clientY, el: btn };
+        }
+      });
+      btn.addEventListener('pointerleave', () => releasePress(btn));
+      btn.addEventListener('pointercancel', () => releasePress(btn));
+      // No text selection or focus ring flash from double-clicking
+      btn.addEventListener('mousedown', e => e.preventDefault());
+      btn.addEventListener('dblclick', e => e.preventDefault());
+      btn.addEventListener('click', e => {
+        if (e.detail === 0) {           // keyboard (Enter / Space): one press toggles
+          toggleThemeFrom(btn);
+          return;
+        }
+        if (performance.now() - lastDoubleAt < DOUBLE_TAP_MS) return; // the click that completed a double
+        if (btn.hasAttribute('data-scroll-top') && e.detail === 1) {
+          // Top-bar logo: a single click goes back to the top, unless a second click follows
+          clearTimeout(scrollTopTimer);
+          scrollTopTimer = setTimeout(() => {
+            if (performance.now() - lastDoubleAt > DOUBLE_TAP_MS) window.scrollTo({ top: 0, behavior: 'smooth' });
+          }, DOUBLE_TAP_MS);
+        }
+      });
+    });
+    logoButtons.forEach(b => b.setAttribute('aria-pressed', String(isDark)));
 
     // =========================================================================
     // Painting: drag on empty space (not on text or links) to add live cells
