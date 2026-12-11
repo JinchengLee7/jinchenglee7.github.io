@@ -593,10 +593,30 @@
     }
     .cv-when:empty { display: none; }
     .cv-sub { color: var(--ink-600); }
-    .cv-entry > p + p { margin-top: 0.25rem; }
+    .cv-role { margin-top: 0.15rem; color: var(--ink-700); }
+    .cv-entry > p + p { margin-top: 0.3rem; }
+    .cv-label {
+      margin-right: 0.6rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--ink-500);
+    }
+    .cv-points { margin-top: 0.7rem; font-size: 1rem; line-height: 1.65; }
+    .cv-points li { position: relative; padding-left: 1.2rem; }
+    .cv-points li + li { margin-top: 0.4rem; }
+    .cv-points li::before {
+      content: "";
+      position: absolute;
+      left: 0.15rem;
+      top: 0.83em;
+      width: 0.5rem;
+      height: 1px;
+      background: var(--ink-500);
+    }
+    .cv-honors li + li { margin-top: 0.55rem; }
     .skill-grid { display: grid; grid-template-columns: 1fr; row-gap: 0.75rem; }
     @media (min-width: 560px) {
-      .skill-grid { grid-template-columns: 8.5rem minmax(0, 1fr); column-gap: 1.25rem; }
+      .skill-grid { grid-template-columns: 10rem minmax(0, 1fr); column-gap: 1.25rem; }
     }
     .skill-grid dt {
       font-family: var(--font-mono);
@@ -776,8 +796,8 @@
         </div>
         <div class="section-body">
           <p class="lead">
-            I am an undergraduate in the Schreyer Honors College at Penn State, pursuing a double degree
-            in Applied Data Science and Sociology with a minor in Mathematics. I expect to graduate in May 2028.
+            I am an undergraduate in the Schreyer Honors College at Penn State, pursuing a B.S. in Sociology
+            and a B.S. in Data Sciences (Applied Data Sciences option). I expect to graduate in May 2028.
           </p>
           <p>
             My work sits between classical social theory and computational method. I read Durkheim, Weber
@@ -785,7 +805,8 @@
             statistical modeling and reproducible data pipelines to bring those questions to evidence.
           </p>
           <p>
-            I have worked as a research assistant at Plaintext Group and as a teaching assistant in Sociology.
+            I have worked as an undergraduate research assistant in the PLAINTEXT Lab at Penn State's College of
+            Information Sciences and Technology, and as a teaching assistant for SOC 1 Introduction to Sociology.
             I write in both English and Chinese.
           </p>
         </div>
@@ -899,7 +920,7 @@
         </div>
       </section>
 
-      <!-- 04 · CV -->
+      <!-- 04 · CV — mirrors CV_Jincheng_Li.pdf (Dec 2026). Phone number deliberately not published. -->
       <section class="section" id="cv" aria-labelledby="cv-title" data-paint>
         <div class="section-head">
           <p class="section-index">04</p>
@@ -912,52 +933,87 @@
             <div class="cv-entry">
               <div class="cv-row">
                 <span class="cv-what">The Pennsylvania State University</span>
-                <span class="cv-when">Expected May 2028</span>
+                <span class="cv-when">Aug 2024 – May 2028 (expected)</span>
               </div>
-              <p class="cv-sub">Schreyer Honors College · University Park, PA</p>
-              <p>Double degree in Applied Data Science and Sociology; minor in Mathematics.</p>
-              <!-- TODO (optional): degree types (B.S./B.A.), GPA, selected coursework. -->
+              <p class="cv-role">B.S. in Sociology; B.S. in Data Sciences (Applied Data Sciences option)</p>
+              <p><span class="cv-label">Cumulative GPA</span>3.98 / 4.00</p>
+              <p><span class="cv-label">Relevant coursework</span>Research Methods; Intermediate Social Statistics; Applied Regression Analysis;
+                Probability and Stochastic Processes; Data Management; Matrices; Discrete Mathematics</p>
             </div>
           </div>
 
           <div class="cv-group">
-            <h3 class="cv-heading">Experience</h3>
+            <h3 class="cv-heading">Research Experience</h3>
             <div class="cv-entry">
               <div class="cv-row">
-                <span class="cv-what">Research Assistant</span>
-                <span class="cv-when"><!-- TODO: dates, e.g. 2025 – present --></span>
+                <span class="cv-what">PLAINTEXT Lab, The Pennsylvania State University</span>
+                <span class="cv-when">May 2026 – Aug 2026</span>
               </div>
-              <p class="cv-sub">Plaintext Group</p>
-              <!-- TODO: one or two lines on what you did, with real numbers. -->
+              <p class="cv-role">Undergraduate Research Assistant · College of Information Sciences and Technology</p>
+              <ul class="cv-points">
+                <li>Built a deterministic, non-LLM pipeline for automated literature retrieval and local database management using the Semantic Scholar API.</li>
+                <li>Implemented metadata normalization, deduplication, caching, retry logic and run-history tracking.</li>
+                <li>Designed a LangGraph-based multi-agent workflow to benchmark agentic literature discovery against the baseline, using retrieval coverage, duplicate rate, relevance, runtime, API usage and stability under error conditions as comparison criteria.</li>
+                <li>Contributed to manuscript preparation by documenting the system architecture, experimental design, criteria for comparing the baseline and agentic workflows, and implementation details.</li>
+              </ul>
             </div>
+          </div>
+
+          <div class="cv-group">
+            <h3 class="cv-heading">Work Experience</h3>
             <div class="cv-entry">
               <div class="cv-row">
-                <span class="cv-what">Teaching Assistant, Sociology</span>
-                <span class="cv-when"><!-- TODO: term(s) --></span>
+                <span class="cv-what">The Pennsylvania State University</span>
+                <span class="cv-when">Jan 2025 – May 2025</span>
               </div>
-              <p class="cv-sub">The Pennsylvania State University</p>
-              <!-- TODO: course number / title. -->
+              <p class="cv-role">Undergraduate Teaching Assistant · SOC 1 Introduction to Sociology · Instructor: John Fulton</p>
+              <ul class="cv-points">
+                <li>Facilitated discussions and organized course materials for a class of 20 students; supported day-to-day course activities.</li>
+                <li>Assisted with grading assignments and provided detailed feedback for approximately 50 students across multiple sections.</li>
+                <li>Communicated regularly with the instructor to clarify course requirements and policies.</li>
+              </ul>
             </div>
+          </div>
+
+          <div class="cv-group">
+            <h3 class="cv-heading">Project Experience</h3>
+            <div class="cv-entry">
+              <div class="cv-row">
+                <span class="cv-what">Policy Hackathon, University of Chicago</span>
+                <span class="cv-when">Jul 2026 – Aug 2026</span>
+              </div>
+              <p class="cv-role">Data Analyst · Policy Research and Innovation Bootcamp · Harris School of Public Policy</p>
+              <ul class="cv-points">
+                <li>Performed exploratory data analysis and data modeling on a supplied survey dataset covering K&#8209;12 education in the Chicago area; examined factors associated with students’ college enrollment.</li>
+                <li>Developed a policy intervention proposal combining AI and human tutoring for students with weak mathematics skills.</li>
+                <li>Assessed costs and conducted statistical power analysis for the proposed intervention, balancing the number of students served with the evaluation’s ability to detect an effect.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="cv-group">
+            <h3 class="cv-heading">Honors</h3>
+            <ul class="cv-honors">
+              <li class="cv-row"><span>Schreyer Honors Scholar, The Pennsylvania State University</span><span class="cv-when">May 2026</span></li>
+              <li class="cv-row"><span>Phi Beta Kappa</span><span class="cv-when">Apr 2026</span></li>
+              <li class="cv-row"><span>Policy Hackathon Funding Award</span><span class="cv-when">2026</span></li>
+              <li class="cv-row"><span>Dean’s List, The Pennsylvania State University (six terms)</span><span class="cv-when">Fall 2024 – Summer 2026</span></li>
+            </ul>
           </div>
 
           <div class="cv-group">
             <h3 class="cv-heading">Skills</h3>
             <dl class="skill-grid">
-              <dt>Programming</dt>
-              <dd>Python, R (tidyverse, ggplot2), Git and GitHub</dd>
-              <dt>Statistics</dt>
-              <dd>Linear regression and model selection (AIC, BIC), regularization (LASSO, Ridge, Elastic Net)</dd>
-              <dt>Modeling</dt>
-              <dd>Agent-based simulation; multi-source research-data pipelines (arXiv, Semantic Scholar, OpenAlex APIs)</dd>
-              <dt>Writing</dt>
-              <dd>Quarto, R Markdown, LaTeX</dd>
               <dt>Languages</dt>
-              <dd>English, Chinese</dd>
+              <dd>Chinese (native); English (proficient); Japanese (N2; proficient reading)</dd>
+              <dt>Programming &amp; tools</dt>
+              <dd>Python, R, SPSS, LangGraph, Semantic Scholar API</dd>
             </dl>
           </div>
 
-          <!-- To enable: put cv.pdf next to index.html, then delete the word `hidden` below. -->
-          <a class="btn" id="cv-download" href="cv.pdf" target="_blank" rel="noopener" hidden>Download full CV (PDF) ↗</a>
+          <!-- cv.pdf sits next to index.html (phone number removed from the public copy).
+               To hide the button again, add the attribute `hidden`. -->
+          <a class="btn" id="cv-download" href="cv.pdf" target="_blank" rel="noopener">Download full CV (PDF) ↗</a>
         </div>
       </section>
 
